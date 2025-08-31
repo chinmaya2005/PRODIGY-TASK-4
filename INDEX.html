@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sudoku Solver</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #ff758c, #ff7eb3, #87f1ff, #6a82fb);
+      background-size: 400% 400%;
+      animation: gradientBG 12s ease infinite;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: white;
+      text-align: center;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .container {
+      background: rgba(0, 0, 0, 0.7);
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+      font-size: 36px;
+      margin-bottom: 20px;
+      color: #ffda79;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin: 0 auto;
+    }
+
+    td {
+      border: 2px solid #fff;
+      width: 60px;
+      height: 60px;
+    }
+
+    input {
+      width: 100%;
+      height: 100%;
+      font-size: 24px;
+      text-align: center;
+      border: none;
+      outline: none;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+
+    input:focus {
+      background: rgba(255,255,255,0.3);
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 25px;
+      font-size: 20px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #ffda79;
+      color: #333;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #ffc107;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎯 Sudoku Solver</h1>
+    <table id="sudoku-board"></table>
+    <button onclick="solveSudoku()">Solve Sudoku</button>
+  </div>
+
+  <script>
+    const size = 9;
+    const board = document.getElementById("sudoku-board");
+
+    // Create Sudoku board inputs
+    for (let i = 0; i < size; i++) {
+      const row = document.createElement("tr");
+      for (let j = 0; j < size; j++) {
+        const cell = document.createElement("td");
+        const input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 1;
+        cell.appendChild(input);
+        row.appendChild(cell);
+      }
+      board.appendChild(row);
+    }
+
+    // Get board values
+    function getBoard() {
+      const grid = [];
+      const rows = board.getElementsByTagName("tr");
+      for (let i = 0; i < size; i++) {
+        const row = [];
+        const cells = rows[i].getElementsByTagName("td");
+        for (let j = 0; j < size; j++) {
+          const val = cells[j].getElementsByTagName("input")[0].value;
+          row.push(val ? parseInt(val) : 0);
+        }
+        grid.push(row);
+      }
+      return grid;
+    }
+
+    // Set board values
+    function setBoard(grid) {
+      const rows = board.getElementsByTagName("tr");
+      for (let i = 0; i < size; i++) {
+        const cells = rows[i].getElementsByTagName("td");
+        for (let j = 0; j < size; j++) {
+          cells[j].getElementsByTagName("input")[0].value = grid[i][j] !== 0 ? grid[i][j] : "";
+        }
+      }
+    }
+
+    // Sudoku Solver using Backtracking
+    function isValid(grid, row, col, num) {
+      for (let x = 0; x < size; x++) {
+        if (grid[row][x] === num || grid[x][col] === num) return false;
+      }
+
+      const startRow = row - row % 3;
+      const startCol = col - col % 3;
+
+      for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 3; j++) {
+          if (grid[i + startRow][j + startCol] === num) return false;
+        }
+      }
+
+      return true;
+    }
+
+    function solve(grid) {
+      for (let row = 0; row < size; row++) {
+        for (let col = 0; col < size; col++) {
+          if (grid[row][col] === 0) {
+            for (let num = 1; num <= 9; num++) {
+              if (isValid(grid, row, col, num)) {
+                grid[row][col] = num;
+                if (solve(grid)) return true;
+                grid[row][col] = 0;
+              }
+            }
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    function solveSudoku() {
+      let grid = getBoard();
+      if (solve(grid)) {
+        setBoard(grid);
+        alert("✅ Sudoku Solved!");
+      } else {
+        alert("❌ No solution exists for this Sudoku!");
+      }
+    }
+  </script>
+</body>
+</html>
